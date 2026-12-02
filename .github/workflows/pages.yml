@@ -1,0 +1,67 @@
+name: Deploy web interface
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure API endpoint
+        env:
+          VULN_API_BASE_URL: ${{ vars.VULN_API_BASE_URL }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+
+          api_url = os.environ.get("VULN_API_BASE_URL", "").strip().rstrip("/")
+          if api_url:
+              parsed = urlsplit(api_url)
+              if (
+                  parsed.scheme != "https"
+                  or not parsed.hostname
+                  or parsed.username
+                  or parsed.password
+                  or parsed.query
+                  or parsed.fragment
+              ):
+                  raise SystemExit("VULN_API_BASE_URL must be an HTTPS URL without credentials")
+          Path("web/config.js").write_text(
+              '"use strict";\n'
+              '(() => {\n'
+              f'  const configuredUrl = {json.dumps(api_url)};\n'
+              '  const localHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);\n'
+              '  const apiBase = configuredUrl || (localHost ? "http://127.0.0.1:8000" : "");\n'
+              '  window.VULN_APP_CONFIG = Object.freeze({ apiBase: apiBase.replace(/\\/+$/, "") });\n'
+              '})();\n',
+              encoding="utf-8",
+          )
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v4

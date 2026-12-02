@@ -1,0 +1,37 @@
+﻿# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Local MCP configuration
+.mcp.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Private credentials and certificates
+*.pem
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+secrets/
+credentials/
+
+# Operating system
+.DS_Store
+Thumbs.db

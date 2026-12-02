@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: vuln-intelligence-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL_RO
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: API_RATE_LIMIT
+        value: 60/minute
