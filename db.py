@@ -210,7 +210,7 @@ class VulnerabilityMetric(Base):
         ForeignKey("vulnerabilities.id", ondelete="CASCADE"), nullable=False
     )
     metric_version: Mapped[str | None] = mapped_column(String(30))
-    score: Mapped[float | None] = mapped_column(Real)
+    score: Mapped[float | None] = mapped_column(REAL)
     severity: Mapped[str | None] = mapped_column(String(20))
     vector: Mapped[str | None] = mapped_column(Text)
     metric_source: Mapped[str | None] = mapped_column(String(30))
