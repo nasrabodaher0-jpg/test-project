@@ -24,7 +24,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
-     REAL,
+    REAL,
     String,
     Table,
     Text,
